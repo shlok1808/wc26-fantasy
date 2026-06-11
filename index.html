@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WC2026 Fantasy — RonaldoRandi</title>
+<style>
+  /* ---------- dark theme base ---------- */
+  :root {
+    --bg: #0e1117; --panel: #161b27; --card: #1c2333; --edge: #2a3247;
+    --text: #e6e9f0; --muted: #8b93a7; --accent: #4f8cff; --gold: #f5c542;
+    --d1: #2ecc71; --d2: #a3d95c; --d3: #f1c40f; --d4: #f39c12; --d5: #e74c3c;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg); color: var(--text);
+    font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    padding: 16px; max-width: 1100px; margin: 0 auto;
+  }
+  h1 { font-size: 1.35rem; }
+  h2 { font-size: 1.0rem; color: var(--muted); text-transform: uppercase;
+       letter-spacing: .08em; margin: 22px 0 10px; }
+  .sub { color: var(--muted); font-size: .85rem; margin-top: 2px; }
+
+  /* ---------- top bar ---------- */
+  header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+           justify-content: space-between; margin-bottom: 14px; }
+  .totals { background: var(--panel); border: 1px solid var(--edge);
+            border-radius: 10px; padding: 8px 14px; text-align: right; }
+  .totals b { font-size: 1.4rem; color: var(--gold); }
+  .mdpick { display: flex; gap: 6px; }
+  .mdpick button, .notifbtn {
+    background: var(--card); color: var(--text); border: 1px solid var(--edge);
+    border-radius: 8px; padding: 6px 12px; cursor: pointer; font-size: .85rem;
+  }
+  .mdpick button.on { background: var(--accent); border-color: var(--accent); }
+
+  /* ---------- banners ---------- */
+  .banner { border-radius: 10px; padding: 10px 14px; margin: 10px 0;
+            font-size: .9rem; display: none; }
+  .banner.show { display: block; }
+  #transferBanner { background: #3a2d10; border: 1px solid var(--gold); color: var(--gold); }
+  .notice { background: var(--panel); border: 1px solid var(--edge);
+            color: var(--muted); border-radius: 10px; padding: 8px 12px;
+            font-size: .8rem; margin: 8px 0; }
+
+  /* ---------- captain ladder ---------- */
+  .ladder { background: var(--panel); border: 1px solid var(--edge);
+            border-radius: 12px; padding: 12px; }
+  .step { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline;
+          padding: 8px 10px; border-radius: 8px; }
+  .step .who { font-weight: 600; min-width: 150px; }
+  .step .game { color: var(--muted); font-size: .85rem; min-width: 160px; }
+  .step .cd { font-variant-numeric: tabular-nums; margin-left: auto;
+              font-size: .9rem; color: var(--accent); }
+  .step.past { opacity: .38; }
+  .step.past .cd { color: var(--muted); }
+  .step.next { background: #20304e; outline: 1px solid var(--accent); }
+  .step.next .cd { color: var(--gold); font-weight: 700; }
+
+  /* ---------- squad cards ---------- */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+          gap: 10px; }
+  .card { background: var(--card); border: 1px solid var(--edge);
+          border-radius: 12px; padding: 10px; position: relative; }
+  .card .nm { font-weight: 650; font-size: .95rem; padding-right: 30px; }
+  .card .meta { color: var(--muted); font-size: .78rem; margin: 2px 0 6px; }
+  .badge { position: absolute; top: 8px; right: 8px; width: 22px; height: 22px;
+           border-radius: 50%; display: flex; align-items: center; justify-content: center;
+           font-size: .75rem; font-weight: 700; color: #000; }
+  .badge.C { background: var(--gold); }
+  .badge.V { background: #9aa7c4; }
+  .fix { display: inline-block; border-radius: 6px; padding: 1px 8px;
+         font-size: .78rem; font-weight: 600; color: #08130c; margin-bottom: 6px; }
+  .tags { font-size: .7rem; color: var(--gold); margin-bottom: 6px; min-height: 1em; }
+  .row { display: flex; align-items: center; gap: 6px; justify-content: space-between; }
+  .xp { font-size: .78rem; color: var(--muted); }
+  .pts input { width: 56px; background: var(--bg); border: 1px solid var(--edge);
+               color: var(--text); border-radius: 6px; padding: 4px 6px;
+               font-size: .95rem; text-align: center; }
+  .cv { display: flex; gap: 4px; margin-top: 7px; }
+  .cv button { flex: 1; background: var(--bg); border: 1px solid var(--edge);
+               color: var(--muted); border-radius: 6px; padding: 2px 0;
+               font-size: .72rem; cursor: pointer; }
+  .cv button:hover { color: var(--text); border-color: var(--accent); }
+  footer { color: var(--muted); font-size: .75rem; margin-top: 26px;
+           border-top: 1px solid var(--edge); padding-top: 10px; }
+  @media (max-width: 480px) {
+    .grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+    .step .cd { width: 100%; margin-left: 0; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>⚽ WC2026 Fantasy — RonaldoRandi</h1>
+    <div class="sub">$97.3m spent · $2.7m banked · 7 sub-5% differentials</div>
+  </div>
+  <div class="mdpick" id="mdpick"></div>
+  <button class="notifbtn" id="notifBtn">🔔 Enable deadline notifications</button>
+  <div class="totals">Squad total (C doubled)<br><b id="grandTotal">0</b></div>
+</header>
+
+<div class="banner" id="transferBanner">
+  🔁 <b>R2 transfers are OPEN.</b> Bring in <b>Raphinha (Brazil, $8.2m)</b> with the
+  banked $2.7m — timed for Brazil v Haiti. Out: Baena (if he flopped) or Meunier
+  (if Belgium rotate).
+</div>
+<div class="notice" id="notifNotice">
+  🔕 Notifications are off. They fire <b>only while this tab is open</b> in your
+  browser — a static page cannot send email/SMS or wake a closed tab. (See the
+  optional <code>notify/</code> folder for the real-alert path.)
+</div>
+
+<h2>Captain ladder <span style="text-transform:none">(deadlines in ET — stop the moment one delivers)</span></h2>
+<div class="ladder" id="ladder"></div>
+
+<h2>Squad — <span id="mdLabel"></span></h2>
+<div class="notice">✏️ Type each player's actual points after their game. Values
+live in this page's memory for the session only — refreshing resets them (no
+public live-points API is assumed to exist).</div>
+<div id="squad"></div>
+
+<footer>
+  Built from WC2026_Squad_Masterdoc.md · xP numbers from xp_model.py (calibrated
+  Jun 11) · fixture difficulty: <span class="fix" style="background:var(--d1)">1 easy</span>
+  <span class="fix" style="background:var(--d2)">2</span>
+  <span class="fix" style="background:var(--d3)">3</span>
+  <span class="fix" style="background:var(--d4)">4</span>
+  <span class="fix" style="background:var(--d5)">5 hard</span>
+  · Transfer reminder activates Jun 18 (R2 opens).
+</footer>
+
+<script>
+"use strict";
+/* ================= DATA (from the masterdoc + xp_model.py) ================ */
+
+// Fixtures: per matchday [opponent, difficulty 1-5]; xp: calibrated model output.
+const PLAYERS = [
+  {name:"Raúl Rangel",        pos:"GK",  team:"Mexico",      price:3.9,  own:3.8,  sp:[],                     fx:{1:["South Africa",2],2:["Group A opp",3],3:["Group A opp",3]}, xp:{1:5.53,2:4.92,3:4.92}},
+  {name:"Camilo Vargas",      pos:"GK",  team:"Colombia",    price:4.3,  own:4.0,  sp:[],                     fx:{1:["Uzbekistan",2],2:["DR Congo",2],3:["Portugal",4]},         xp:{1:5.53,2:5.53,3:4.41}},
+  {name:"Marc Cucurella",     pos:"DEF", team:"Spain",       price:5.1,  own:30,   sp:[],                     fx:{1:["Cape Verde",1],2:["Saudi Arabia",2],3:["Uruguay",3]},      xp:{1:5.79,2:5.06,3:4.44}},
+  {name:"Joshua Kimmich",     pos:"DEF", team:"Germany",     price:5.5,  own:15,   sp:["Corners"],            fx:{1:["Curaçao",1],2:["Ivory Coast",3],3:["Ecuador",3]},          xp:{1:5.91,2:4.53,3:4.53}},
+  {name:"Nico Elvedi",        pos:"DEF", team:"Switzerland", price:4.3,  own:2.1,  sp:[],                     fx:{1:["Qatar",1],2:["Bosnia",2],3:["Canada",3]},                  xp:{1:7.16,2:6.15,3:5.29}},
+  {name:"Nicolás Tagliafico", pos:"DEF", team:"Argentina",   price:4.3,  own:1.0,  sp:[],                     fx:{1:["Algeria",2],2:["Austria",3],3:["Group J opp",3]},          xp:{1:6.15,2:5.29,3:5.29}},
+  {name:"Thomas Meunier",     pos:"DEF", team:"Belgium",     price:4.8,  own:0.7,  sp:[],                     fx:{1:["Egypt",2],2:["Iran",2],3:["New Zealand",1]},               xp:{1:6.15,2:6.15,3:7.16}},
+  {name:"Bruno Fernandes",    pos:"MID", team:"Portugal",    price:8.5,  own:35,   sp:["Pens","FKs"],         fx:{1:["DR Congo",1],2:["Uzbekistan",2],3:["Colombia",3]},         xp:{1:6.02,2:5.47,3:5.06}},
+  {name:"Florian Wirtz",      pos:"MID", team:"Germany",     price:7.5,  own:15,   sp:[],                     fx:{1:["Curaçao",1],2:["Ivory Coast",3],3:["Ecuador",3]},          xp:{1:5.42,2:4.61,3:4.61}},
+  {name:"Kevin De Bruyne",    pos:"MID", team:"Belgium",     price:7.5,  own:5.3,  sp:["FKs","Corners"],      fx:{1:["Egypt",2],2:["Iran",2],3:["New Zealand",1]},               xp:{1:5.08,2:5.08,3:5.56}},
+  {name:"James Rodríguez",    pos:"MID", team:"Colombia",    price:6.5,  own:4.3,  sp:["Pens","All SPs"],     fx:{1:["Uzbekistan",2],2:["DR Congo",2],3:["Portugal",4]},         xp:{1:6.61,2:6.61,3:5.36}},
+  {name:"Alex Baena",         pos:"MID", team:"Spain",       price:6.0,  own:0.2,  sp:["FKs","Corners"],      fx:{1:["Cape Verde",1],2:["Saudi Arabia",2],3:["Uruguay",3]},      xp:{1:6.38,2:5.81,3:5.37}},
+  {name:"Mikel Oyarzabal",    pos:"FWD", team:"Spain",       price:8.1,  own:16,   sp:["Pens"],               fx:{1:["Cape Verde",1],2:["Saudi Arabia",2],3:["Uruguay",3]},      xp:{1:8.32,2:7.93,3:7.17}},
+  {name:"Erling Haaland",     pos:"FWD", team:"Norway",      price:10.5, own:45,   sp:["Pens"],               fx:{1:["Iraq",1],2:["Group I opp",2],3:["France",4]},              xp:{1:8.32,2:7.93,3:6.15}},
+  {name:"Kylian Mbappé",      pos:"FWD", team:"France",      price:10.5, own:50,   sp:["Pens"],               fx:{1:["Senegal",3],2:["Iraq",1],3:["Norway",4]},                  xp:{1:7.17,2:8.32,3:6.15}},
+];
+
+// Armband ladder (section 7). Times are ET (June = EDT, UTC-4).
+// !! Step 1 kickoff time is a placeholder — confirm MEX v RSA kickoff and edit.
+const DEADLINES = [
+  {step:1, who:"Rangel (default — set now)", game:"MEX v RSA",  when:"2026-06-11T20:00:00-04:00", note:"Clean sheet + saves = keep it"},
+  {step:2, who:"Kimmich / Wirtz (optional)", game:"GER v CUW",  when:"2026-06-14T13:00:00-04:00", note:"Only if Rangel blanked"},
+  {step:3, who:"Oyarzabal ★ primary",        game:"ESP v CPV",  when:"2026-06-15T17:00:00-04:00", note:"#1 projected, on pens"},
+  {step:4, who:"Haaland (final fallback)",   game:"NOR v IRQ",  when:"2026-06-16T18:00:00-04:00", note:"If all else blanked"},
+];
+
+const TRANSFER_OPENS = new Date("2026-06-18T00:00:00-04:00"); // R2 window
+// Matchday windows used to auto-select the default MD tab.
+const MD_STARTS = {2: new Date("2026-06-18T00:00:00-04:00"),
+                   3: new Date("2026-06-24T00:00:00-04:00")};
+
+/* ============================ in-memory state ============================= */
+// Session-only by design: a static page has no backend to persist to, and the
+// masterdoc workflow re-enters points after each game anyway.
+const state = {
+  md: (function () {
+    const now = new Date();
+    if (now >= MD_STARTS[3]) return 3;
+    if (now >= MD_STARTS[2]) return 2;
+    return 1;
+  })(),
+  points: {},                      // name -> manually entered points
+  captain: "Raúl Rangel",          // section 7 default
+  vice: "Mikel Oyarzabal",
+  fired: new Set(),                // notification de-dup keys
+};
+
+const $ = (id) => document.getElementById(id);
+const DIFF_COLOR = {1:"var(--d1)",2:"var(--d2)",3:"var(--d3)",4:"var(--d4)",5:"var(--d5)"};
+const POS_LABEL = {GK:"Goalkeepers", DEF:"Defenders", MID:"Midfielders", FWD:"Forwards"};
+
+/* ============================== squad view =============================== */
+function renderSquad() {
+  const root = $("squad");
+  root.innerHTML = "";
+  for (const pos of ["GK","DEF","MID","FWD"]) {
+    const h = document.createElement("h2");
+    h.textContent = POS_LABEL[pos];
+    const grid = document.createElement("div");
+    grid.className = "grid";
+    for (const p of PLAYERS.filter(q => q.pos === pos)) {
+      const [opp, diff] = p.fx[state.md];
+      const badge = p.name === state.captain ? "C" : (p.name === state.vice ? "V" : "");
+      const card = document.createElement("div");
+      card.className = "card";
+      card.innerHTML = `
+        ${badge ? `<div class="badge ${badge}">${badge}</div>` : ""}
+        <div class="nm">${p.name}</div>
+        <div class="meta">${p.team} · $${p.price.toFixed(1)}m · ${p.own}% owned</div>
+        <span class="fix" style="background:${DIFF_COLOR[diff]}">vs ${opp} · ${diff}</span>
+        <div class="tags">${p.sp.join(" · ")}</div>
+        <div class="row">
+          <span class="xp">xP ${p.xp[state.md].toFixed(2)}</span>
+          <span class="pts"><input type="number" inputmode="numeric" placeholder="pts"
+            value="${state.points[p.name] ?? ""}" data-name="${p.name}"></span>
+        </div>
+        <div class="cv">
+          <button data-cv="C" data-name="${p.name}">make C</button>
+          <button data-cv="V" data-name="${p.name}">make VC</button>
+        </div>`;
+      grid.appendChild(card);
+    }
+    root.appendChild(h);
+    root.appendChild(grid);
+  }
+  // one delegated listener instead of 45 individual ones
+  root.oninput = (e) => {
+    if (e.target.matches("input[data-name]")) {
+      const v = parseFloat(e.target.value);
+      state.points[e.target.dataset.name] = Number.isFinite(v) ? v : 0;
+      renderTotal();
+    }
+  };
+  root.onclick = (e) => {
+    const b = e.target.closest("button[data-cv]");
+    if (!b) return;
+    if (b.dataset.cv === "C") state.captain = b.dataset.name;
+    else state.vice = b.dataset.name;
+    renderSquad(); renderTotal();
+  };
+  $("mdLabel").textContent = `Matchday ${state.md}`;
+  renderTotal();
+}
+
+function renderTotal() {
+  let total = 0;
+  for (const p of PLAYERS) total += state.points[p.name] || 0;
+  total += state.points[state.captain] || 0;     // captain counts double
+  $("grandTotal").textContent = total;
+}
+
+/* ========================= matchday selector ============================= */
+function renderMdPick() {
+  const box = $("mdpick");
+  box.innerHTML = "";
+  for (const md of [1, 2, 3]) {
+    const b = document.createElement("button");
+    b.textContent = "MD" + md;
+    b.className = md === state.md ? "on" : "";
+    b.onclick = () => { state.md = md; renderMdPick(); renderSquad(); };
+    box.appendChild(b);
+  }
+}
+
+/* ====================== captain ladder + countdowns ====================== */
+function fmtCountdown(ms) {
+  if (ms <= 0) return "kicked off";
+  const s = Math.floor(ms / 1000);
+  const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600),
+        m = Math.floor(s % 3600 / 60), sec = s % 60;
+  return (d ? d + "d " : "") + String(h).padStart(2,"0") + ":" +
+         String(m).padStart(2,"0") + ":" + String(sec).padStart(2,"0");
+}
+
+function renderLadder() {
+  const now = Date.now();
+  const nextIdx = DEADLINES.findIndex(dl => new Date(dl.when).getTime() > now);
+  $("ladder").innerHTML = DEADLINES.map((dl, i) => {
+    const t = new Date(dl.when).getTime();
+    const cls = t <= now ? "past" : (i === nextIdx ? "next" : "");
+    const when = new Date(dl.when).toLocaleString("en-US",
+      {month:"short", day:"numeric", hour:"numeric", minute:"2-digit", timeZone:"America/New_York"}) + " ET";
+    return `<div class="step ${cls}">
+      <span class="who">${dl.step}. ${dl.who}</span>
+      <span class="game">${dl.game} · ${when}</span>
+      <span class="game">${dl.note}</span>
+      <span class="cd">${i === nextIdx ? "⏳ " : ""}${fmtCountdown(t - now)}</span>
+    </div>`;
+  }).join("");
+}
+
+/* ===================== transfer banner (Jun 18 →) ======================== */
+function renderBanner() {
+  $("transferBanner").classList.toggle("show", Date.now() >= TRANSFER_OPENS.getTime());
+}
+
+/* ========================= browser notifications ========================= */
+// Honest limitation, stated in the UI too: the Notifications API only fires
+// while this tab is open. A closed static page cannot notify anyone.
+function notify(title, body) {
+  if (Notification.permission === "granted") new Notification(title, {body});
+}
+
+function checkDeadlineNotifications() {
+  if (!("Notification" in window) || Notification.permission !== "granted") return;
+  const now = Date.now();
+  for (const dl of DEADLINES) {
+    const t = new Date(dl.when).getTime();
+    const warnKey = dl.step + ":warn", hitKey = dl.step + ":hit";
+    // 30-minute warning (a deadline-moment ping leaves no time to act)
+    if (!state.fired.has(warnKey) && now >= t - 30*60*1000 && now < t) {
+      state.fired.add(warnKey);
+      notify(`⚽ 30 min to armband decision #${dl.step}`,
+             `${dl.who} — ${dl.game}. ${dl.note}.`);
+    }
+    if (!state.fired.has(hitKey) && now >= t && now < t + 60*1000) {
+      state.fired.add(hitKey);
+      notify(`⚽ Deadline: ${dl.game} kicking off`,
+             `Armband step ${dl.step}: ${dl.who}.`);
+    }
+  }
+}
+
+function setupNotifButton() {
+  const btn = $("notifBtn"), note = $("notifNotice");
+  if (!("Notification" in window)) {
+    btn.disabled = true;
+    btn.textContent = "🔕 Notifications unsupported here";
+    return;
+  }
+  const sync = () => {
+    if (Notification.permission === "granted") {
+      btn.textContent = "🔔 Deadline notifications ON";
+      note.innerHTML = "🔔 Notifications enabled — you'll get a popup 30 min " +
+        "before and at each captain deadline, <b>but only while this tab stays " +
+        "open</b>. For email/SMS see <code>notify/README.md</code>.";
+    }
+  };
+  btn.onclick = () => Notification.requestPermission().then(sync);
+  sync();
+}
+
+/* ================================= boot ================================== */
+renderMdPick();
+renderSquad();
+renderLadder();
+renderBanner();
+setupNotifButton();
+setInterval(() => { renderLadder(); renderBanner(); checkDeadlineNotifications(); }, 1000);
+</script>
+</body>
+</html>
